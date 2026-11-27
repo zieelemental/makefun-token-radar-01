@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot" aria-hidden="true"></span><h1>TOKEN RADAR</h1><span class="ver" id="ver"></span></div>
+  <p class="tag">Pre-token protocols, ranked by what a token would be worth if the protocol's record stayed as it is. Not a prediction that a token will launch.</p>
+  <dl class="stats" id="stats"></dl>
+</header>
+<nav class="tabs" aria-label="Views">
+  <button data-view="board" class="on" type="button">Board</button>
+  <button data-view="live" type="button">Live tokens</button>
+  <button data-view="model" type="button">Model &amp; method</button>
+</nav>
+<section id="view-board" class="view">
+  <div class="controls">
+    <label>Search <input id="q" type="search" placeholder="name or slug" autocomplete="off"></label>
+    <label>Category <select id="cat"><option value="">All categories</option></select></label>
+    <label class="check"><input id="wl" type="checkbox"> Watchlist only</label>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="tablewrap">
+  <table id="board">
+    <thead><tr>
+      <th data-k="rank">Rank</th><th data-k="name">Protocol</th><th data-k="category">Category</th>
+      <th data-k="chains">Chains</th><th data-k="tvl_usd">TVL</th><th data-k="change_7d">7d</th>
+      <th data-k="age_days">Age</th><th data-k="implied_value_usd">Implied value</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <p class="hint">Click a column to sort. Click a row for its detail, model breakdown and farm plan.</p>
+</section>
+<section id="view-live" class="view" hidden>
+  <p class="lede">These protocols already have a token that trades, so the board shows the market's own value for them — never a model's. They are the calibration set: each category's multiple is the median market-cap-to-TVL of its live protocols.</p>
+  <div class="tablewrap">
+  <table id="live">
+    <thead><tr><th>Protocol</th><th>Category</th><th>Chains</th><th>TVL</th><th>Market cap</th><th>Mcap / TVL</th><th>7d</th></tr></thead>
+    <tbody id="liverows"></tbody>
+  </table>
+  </div>
+</section>
+<section id="view-model" class="view" hidden>
+  <h2>How the implied value is built</h2>
+  <p class="lede">Every figure comes from the sealed snapshot itself. No protocol name is ever special-cased: the same function scores every row.</p>
+  <ol class="formula">
+    <li><b>Multiple</b> — the median market-cap-to-TVL of the live-token protocols in the same category (at least 3 of them), else the global median. Clamped to 0.02–1.50.</li>
+    <li><b>Base</b> — TVL &times; multiple.</li>
+    <li><b>Growth</b> — the 7-day TVL change, clamped to &minus;50…+100%, weighted 0.6. A protocol growing fast is worth more; one bleeding is worth less.</li>
+    <li><b>Maturity</b> — an inverted U over age: a protocol that has run a while with no token is more due than a newborn, but one that has run for years with no token is less likely ever to launch. Peaks at 2 years.</li>
+    <li><b>Implied value</b> — base &times; growth &times; maturity, rounded to whole dollars.</li>
+  </ol>
+  <h3>Category calibration</h3>
+  <div class="tablewrap">
+  <table id="cal">
+    <thead><tr><th>Category</th><th>Live protocols</th><th>Median multiple</th><th>Used?</th></tr></thead>
+    <tbody id="calrows"></tbody>
+  </table>
+  </div>
+  <h3>Model lab</h3>
+  <p class="lede">Move the weights and watch the board re-rank live. Lab values are an experiment — the submitted board always uses the stated constants.</p>
+  <div class="lab">
+    <label>Growth weight <input id="lab-g" type="range" min="0" max="1" step="0.05" value="0.6"> <output id="lab-gv">0.60</output></label>
+    <label>Maturity floor <input id="lab-m" type="range" min="0.5" max="0.9" step="0.05" value="0.7"> <output id="lab-mv">0.70</output></label>
+    <button id="lab-reset" type="button">Reset to stated model</button>
+    <span class="count" id="lab-note"></span>
+  </div>
+</section>
+<aside id="detail" hidden></aside>
+<footer>
+  <p>Source: sealed DefiLlama snapshot of <span id="asof"></span> (api.llama.fi/protocols). A protocol is shown as <i>records no token</i> when its DefiLlama record carries none — never as <i>has no token</i>: a record is not proof. Implied values are this entry's model, not a prediction of whether or when a token is issued. Nothing on this page reaches the network.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
